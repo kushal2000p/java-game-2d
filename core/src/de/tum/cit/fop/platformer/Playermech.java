@@ -1,0 +1,47 @@
+package de.tum.cit.fop.platformer;
+
+import com.badlogic.gdx.math.MathUtils;//libgdx
+
+public class Playermech {
+    private static final float MOVE_SPEED = 260f;//260 world units per second
+    private static final float JUMP_SPEED = 500f;//ward speed of 500 units per second
+    private static final float GRAVITY = 1400f;
+//refrence from mario we can change it later
+
+    static final float WIDTH = 32f;// till main char i supposed polygon width and height
+    static final float HEIGHT = 48f;
+
+    private float x;//playerb position private because no class can access it
+    private float y;
+    private float verticalSpeed;
+
+    public Playermech(float x, float floorY) {
+        this.x = x;
+        this.y = floorY;
+    }
+
+    public void update(float delta, int direction, boolean jumpPressed,
+                       float roomWidth, float floorY) {
+        x = MathUtils.clamp(x + direction * MOVE_SPEED * delta, 0f, roomWidth - WIDTH);
+// reftrence Calculates the next horizontal position and keeps it within the room
+        if (jumpPressed && y == floorY) {
+            verticalSpeed = JUMP_SPEED;
+        }
+
+        verticalSpeed -= GRAVITY * delta;// basic math to calculate now positions
+        y += verticalSpeed * delta;//the speed decreases, the ply rises more slowly, then starts falling once the speed becomes negative
+
+        if (y <= floorY) {
+            y = floorY;
+            verticalSpeed = 0f;//done nothing u can do
+        }
+    }
+
+    public float getX() {
+        return x;
+    }
+
+    public float getY() {
+        return y;
+    }
+}

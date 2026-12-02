@@ -31,12 +31,22 @@ public class MenuScreen implements Screen {
 
         TextButton startButton = new TextButton("Start Game", game.getSkin());
         table.add(startButton).width(300).height(60).padBottom(20).row();
+
+
+
         startButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                // Intentionally does nothing
+                // Intentionally does nothingdoing something
+                game.setScreen(new GameScreen(game));  // Open the gameplay screen when the player clicks Start Game
+                MenuScreen.this.dispose();// Release the menu's Stage after switchin screen
+
             }
         });
+       // game.setScreen(new GameScreen(game));// creyte screne fopr my beutifull mechanic
+       // MenuScreen.this.dispose();//passed to game screen consc   dispose() releases the menu’s Stage
+
+
 
         TextButton exitButton = new TextButton("Exit", game.getSkin());
         table.add(exitButton).width(300).height(60).row();

@@ -10,13 +10,13 @@
       </option>
       <option name="taskNames">
         <list>
-          <option value="run" />
+          <option value=":desktop:run" />
         </list>
       </option>
       <option name="vmOptions" value="--enable-native-access=ALL-UNNAMED" />
     </ExternalSystemSettings>
     <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
-    <ExternalSystemReRunDebugProcess>true</ExternalSystemReRunDebugProcess>
+    <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
     <DebugAllEnabled>false</DebugAllEnabled>
     <RunAsTest>false</RunAsTest>
     <method v="2" />
