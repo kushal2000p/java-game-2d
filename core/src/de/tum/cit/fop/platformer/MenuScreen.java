@@ -26,7 +26,7 @@ public class MenuScreen implements Screen {
         table.setFillParent(true);
         stage.addActor(table);
 
-        Label titleLabel = new Label("2D Platformer", game.getSkin(), "title");
+        Label titleLabel = new Label("Mecha Men", game.getSkin(), "title");
         table.add(titleLabel).padBottom(50).row();
 
         TextButton startButton = new TextButton("Start Game", game.getSkin());
@@ -38,8 +38,8 @@ public class MenuScreen implements Screen {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 // Intentionally does nothingdoing something
-              //  game.setScreen(new GameScreen(game));  // Open the gameplay screen when the player clicks Start Game
-               // MenuScreen.this.dispose();// Release the menu's Stage after switchin screen
+               game.setScreen(new GameScreen(game));  // Open the gameplay screen when the player clicks Start Game
+                MenuScreen.this.dispose();// Release the menu's Stage after switchin screen
 
             }
         });
