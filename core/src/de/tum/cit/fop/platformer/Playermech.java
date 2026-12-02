@@ -1,4 +1,4 @@
-package de.tum.cit.fop.platformer;
+/*package de.tum.cit.fop.platformer;
 
 import com.badlogic.gdx.math.MathUtils;//libgdx
 
@@ -44,4 +44,4 @@ public class Playermech {
     public float getY() {
         return y;
     }
-}
+}*/
