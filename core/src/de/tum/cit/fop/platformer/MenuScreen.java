@@ -26,7 +26,7 @@ public class MenuScreen implements Screen {
         table.setFillParent(true);
         stage.addActor(table);
 
-        Label titleLabel = new Label("2D Platformer", game.getSkin(), "title");
+        Label titleLabel = new Label("Mecha Men", game.getSkin(), "title");
         table.add(titleLabel).padBottom(50).row();
 
         TextButton startButton = new TextButton("Start Game", game.getSkin());

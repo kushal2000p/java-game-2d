@@ -1,4 +1,4 @@
 package de.tum.cit.fop.platformer;
 
-public class Enemybot {
+public class EnemyBot {
 }
