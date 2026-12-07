@@ -38,8 +38,8 @@ public class MenuScreen implements Screen {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 // Intentionally does nothingdoing something
-              //  game.setScreen(new GameScreen(game));  // Open the gameplay screen when the player clicks Start Game
-               // MenuScreen.this.dispose();// Release the menu's Stage after switchin screen
+               game.setScreen(new GameScreen(game));  // Open the gameplay screen when the player clicks Start Game
+                MenuScreen.this.dispose();// Release the menu's Stage after switchin screen
 
             }
         });

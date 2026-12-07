@@ -1,4 +1,4 @@
-/*package de.tum.cit.fop.platformer;
+package de.tum.cit.fop.platformer;
 
 import com.badlogic.gdx.math.MathUtils;//libgdx
 
@@ -31,7 +31,7 @@ public class Playermech {
         verticalSpeed -= GRAVITY * delta;// basic math to calculate now positions
         y += verticalSpeed * delta;//the speed decreases, the ply rises more slowly, then starts falling once the speed becomes negative
 
-        if (y <= floorY) {
+        if (y <= floorY) {// gdx.input
             y = floorY;
             verticalSpeed = 0f;//done nothing u can do
         }
@@ -44,4 +44,4 @@ public class Playermech {
     public float getY() {
         return y;
     }
-}*/
+}
