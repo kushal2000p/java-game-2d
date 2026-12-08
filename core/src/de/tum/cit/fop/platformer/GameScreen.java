@@ -68,7 +68,8 @@ public class GameScreen extends ScreenAdapter {
     private final ShapeRenderer shapes = new ShapeRenderer(
 
     );
-    private final Playermech player = new Playermech(96f, FLOOR_Y);
+    private final PlayerMech player = new PlayerMech(96f, FLOOR_Y);
+    private final EnemyBot bot = new EnemyBot(400f, 650f, FLOOR_Y);// bot size
 
     public GameScreen(PlatformerGame game) {
     }
@@ -88,7 +89,8 @@ public class GameScreen extends ScreenAdapter {
         boolean crouching = crouchHeld && player.getY() == FLOOR_Y;
         boolean jump = !crouching && Gdx.input.isKeyJustPressed(Input.Keys.SPACE);
         player.update(Math.min(delta, 1f / 30f), direction, jump, ROOM_WIDTH, FLOOR_Y);
-
+        bot.update(Math.min(delta, 1f / 30f));//How much time to move for this frame//delta atands for time
+//1/30
         // Clear the previous frame, then draw the floor and player.
         ScreenUtils.clear(0.10f, 0.13f, 0.18f, 1f);
         viewport.apply();
@@ -104,9 +106,15 @@ public class GameScreen extends ScreenAdapter {
         shapes.rect(0f, FLOOR_Y - 4f, ROOM_WIDTH, 4f);
 
         shapes.setColor(1f, 0.66f, 0.20f, 1f);
-        float playerHeight = crouching ? Playermech.HEIGHT * 0.6f : Playermech.HEIGHT;
-        shapes.rect(player.getX(), player.getY(), Playermech.WIDTH, playerHeight);
+        float playerHeight = crouching ? PlayerMech.HEIGHT * 0.6f : PlayerMech.HEIGHT;
+        shapes.rect(player.getX(), player.getY(), PlayerMech.WIDTH, playerHeight);
 
+        //shapes.end();
+
+
+        //specifications aboput the fucking bot //sorry its takes a lot of time so i m writing i t
+        shapes.setColor(0.90f, 0.22f, 0.18f, 1f);
+        shapes.rect(bot.getX(), bot.getY(), EnemyBot.WIDTH, EnemyBot.HEIGHT);
         shapes.end();
     }
 
