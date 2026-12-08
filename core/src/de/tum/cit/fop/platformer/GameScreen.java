@@ -68,7 +68,7 @@ public class GameScreen extends ScreenAdapter {
     private final ShapeRenderer shapes = new ShapeRenderer(
 
     );
-    private final Playermech player = new Playermech(96f, FLOOR_Y);
+    private final PlayerMech player = new PlayerMech(96f, FLOOR_Y);
 
     public GameScreen(PlatformerGame game) {
     }
@@ -104,8 +104,8 @@ public class GameScreen extends ScreenAdapter {
         shapes.rect(0f, FLOOR_Y - 4f, ROOM_WIDTH, 4f);
 
         shapes.setColor(1f, 0.66f, 0.20f, 1f);
-        float playerHeight = crouching ? Playermech.HEIGHT * 0.6f : Playermech.HEIGHT;
-        shapes.rect(player.getX(), player.getY(), Playermech.WIDTH, playerHeight);
+        float playerHeight = crouching ? PlayerMech.HEIGHT * 0.6f : PlayerMech.HEIGHT;
+        shapes.rect(player.getX(), player.getY(), PlayerMech.WIDTH, playerHeight);
 
         shapes.end();
     }
