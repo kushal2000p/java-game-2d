@@ -20,7 +20,21 @@ public class EnemyBot {
         this.y = floorY;
     }
 
-    public void update(float delta) {
+    /*
+    What this does: 1. Checks if you are not below the enemy, 2. Check if you are not above the enemy, 3. Check if you are not  behind the enemy
+    and 4. Check if you are not behind the enemy. This is only true if the enemy and the enemy touch each other.
+     */
+    public void collision(float delta ,PlayerMech player) {
+        if(player.getY() <= y && y <= player.getY() + PlayerMech.HEIGHT)
+            if (player.getX() <= x && x <= player.getX() + PlayerMech.WIDTH) {
+                //Add a Timer of sorts, otherwise any damage is an instant kill;
+                //That is why it needs delta.
+            player.takeDamage();
+        }
+    }
+
+
+    public void update(float delta, PlayerMech player) {
         x += direction * SPEED * delta;//positin
 
         // Stop at the patrol boundary and turn around.
@@ -31,7 +45,12 @@ public class EnemyBot {
             x = leftLimit;
             direction = 1;
         }
+        collision(delta, player);
+
     }
+
+
+
     //cordianate
 
     public float getX() {

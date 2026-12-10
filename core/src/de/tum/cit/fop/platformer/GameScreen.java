@@ -83,14 +83,18 @@ public class GameScreen extends ScreenAdapter {
         boolean right = Gdx.input.isKeyPressed(Input.Keys.D)//input for d
                 || Gdx.input.isKeyPressed(Input.Keys.RIGHT);
         int direction = (right ? 1 : 0) - (left ? 1 : 0);
+
         //boolean jump = Gdx.input.isKeyJustPressed(Input.Keys.SPACE);// space key at alll
 //i have to understand tis i didnt did that
         boolean crouchHeld = Gdx.input.isKeyPressed(Input.Keys.S)
                 || Gdx.input.isKeyPressed(Input.Keys.DOWN);
         boolean crouching = crouchHeld && player.getY() == FLOOR_Y;
         boolean jump = !crouching && Gdx.input.isKeyJustPressed(Input.Keys.SPACE);
+
+
         player.update(Math.min(delta, 1f / 30f), direction, jump, ROOM_WIDTH, FLOOR_Y);
-        bot.update(Math.min(delta, 1f / 30f));//How much time to move for this frame//delta atands for time
+        bot.update(Math.min(delta, 1f / 30f), player);
+        //How much time to move for this frame//delta atands for time
 //1/30
         // Clear the previous frame, then draw the floor and player.
         ScreenUtils.clear(0.10f, 0.13f, 0.18f, 1f);

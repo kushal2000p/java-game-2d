@@ -14,11 +14,13 @@ public class PlayerMech {
     private float x;//player position private because no class can access it
     private float y;
     private float verticalSpeed;
+    private int lives; //Experiment with lives.
+
 
     public PlayerMech(float x, float floorY) {
         this.x = x;
         this.y = floorY;
-
+        this.lives = 3;
     }
 
     public void update(float delta, int direction, boolean jumpPressed,
@@ -36,6 +38,15 @@ public class PlayerMech {
             y = floorY;
             verticalSpeed = 0f;//done nothing u can do
         }
+
+        if (lives <= 0) {
+            x = 0;
+        }
+
+
+    }
+    public void takeDamage() {
+        lives =- lives;
     }
 
     public float getX() {
@@ -44,5 +55,9 @@ public class PlayerMech {
 
     public float getY() {
         return y;
+    }
+
+    public void setX(float x) {
+        this.x = x;
     }
 }
