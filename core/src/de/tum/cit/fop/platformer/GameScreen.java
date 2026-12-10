@@ -114,8 +114,8 @@ public class GameScreen extends ScreenAdapter {
         float playerHeight = crouching ? PlayerMech.HEIGHT * 0.6f : PlayerMech.HEIGHT;
         shapes.rect(player.getX(), player.getY(), PlayerMech.WIDTH, playerHeight);
 
-        //shapes.end();
 
+        //shapes.end();
 
         //specifications aboput the fucking bot //sorry its takes a lot of time so i m writing i t
         shapes.setColor(0.90f, 0.22f, 0.18f, 1f);

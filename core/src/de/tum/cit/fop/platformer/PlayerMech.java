@@ -14,13 +14,14 @@ public class PlayerMech {
     private float x;//player position private because no class can access it
     private float y;
     private float verticalSpeed;
-    private int lives; //Experiment with lives.
+    private int lives = 3; //Experiment with lives.
 
+    public boolean invincible = false;
+    public float invincibilityFrames;
 
     public PlayerMech(float x, float floorY) {
         this.x = x;
         this.y = floorY;
-        this.lives = 3;
     }
 
     public void update(float delta, int direction, boolean jumpPressed,
@@ -43,10 +44,21 @@ public class PlayerMech {
             x = 0;
         }
 
+        if(invincible) {
+                invincibilityFrames -= delta;
+                    if (invincibilityFrames<= 0f) {
+                        invincible = false;
+                    }
+                }
+        }
 
-    }
+
     public void takeDamage() {
-        lives =- lives;
+        if (!invincible) {
+            lives -= 1;
+            invincible = true;
+            invincibilityFrames = 32f;
+        }
     }
 
     public float getX() {
