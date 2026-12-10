@@ -20,6 +20,7 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 
     @Override
     public void render(float delta) {
+
     }
 
     @Override

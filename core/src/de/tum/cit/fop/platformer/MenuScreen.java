@@ -1,6 +1,8 @@
 package de.tum.cit.fop.platformer;
 
+import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.scenes.scene2d.Actor;
@@ -64,6 +66,11 @@ public class MenuScreen implements Screen {
 
         stage.act(Math.min(Gdx.graphics.getDeltaTime(), 1f / 30f));
         stage.draw();
+
+//  Trying to figure out pause menu:
+//        if (Gdx.input.isKeyPressed(Input.Keys.Q)) {
+//            MenuScreen Pause = new MenuScreen(game)
+//        }
     }
 
     @Override

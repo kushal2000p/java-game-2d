@@ -18,6 +18,7 @@ public class PlayerMech {
     public PlayerMech(float x, float floorY) {
         this.x = x;
         this.y = floorY;
+
     }
 
     public void update(float delta, int direction, boolean jumpPressed,
