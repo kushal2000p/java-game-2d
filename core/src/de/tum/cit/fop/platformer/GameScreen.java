@@ -72,6 +72,8 @@ public class GameScreen extends ScreenAdapter {
     private final PlayerMech player = new PlayerMech(96f, FLOOR_Y);
     private final EnemyBot bot = new EnemyBot(400f, 650f, FLOOR_Y);// bot size
 
+    private float timer = 1f;
+
     public GameScreen(PlatformerGame game) {
     }
 
@@ -84,8 +86,8 @@ public class GameScreen extends ScreenAdapter {
                 || Gdx.input.isKeyPressed(Input.Keys.RIGHT);
         int direction = (right ? 1 : 0) - (left ? 1 : 0);
 
-        //boolean jump = Gdx.input.isKeyJustPressed(Input.Keys.SPACE);// space key at alll
-//i have to understand tis i didnt did that
+        //boolean jump = Gdx.input.isKeyJustPressed(Input.Keys.SPACE);// space key at all
+        // I have to understand this I didn't did that
         boolean crouchHeld = Gdx.input.isKeyPressed(Input.Keys.S)
                 || Gdx.input.isKeyPressed(Input.Keys.DOWN);
         boolean crouching = crouchHeld && player.getY() == FLOOR_Y;
@@ -94,8 +96,17 @@ public class GameScreen extends ScreenAdapter {
 
         player.update(Math.min(delta, 1f / 30f), direction, jump, ROOM_WIDTH, FLOOR_Y);
         bot.update(Math.min(delta, 1f / 30f), player);
-        //How much time to move for this frame//delta atands for time
-//1/30
+        //How much time to move for this frame
+        // delta atands for time
+        // 1/30 of a second is one frame.
+
+        //A hidden timer, used for Animations and in the future could be used for things such as moving platforms
+        //The timer will always track exactly one second, because render is based on delta time.
+        timer -= delta;
+        if(timer <= 0) {
+            timer = 1f;
+        }
+
         // Clear the previous frame, then draw the floor and player.
         ScreenUtils.clear(0.10f, 0.13f, 0.18f, 1f);
         viewport.apply();
@@ -110,14 +121,28 @@ public class GameScreen extends ScreenAdapter {
         shapes.setColor(0.60f, 0.70f, 0.75f, 1f);
         shapes.rect(0f, FLOOR_Y - 4f, ROOM_WIDTH, 4f);
 
-        shapes.setColor(1f, 0.66f, 0.20f, 1f);
+
+        //Indicator for invincibility.
+        if (player.invincible) {
+            //There is a timer constantly going on, it is going for 30 Frames so 1 second.
+            //Since you are invincible for 1 and a half seconds, this will cause you to blink 3 times
+            if (timer > 0.5f){
+                shapes.setColor(1f, 1f, 0.20f, 1f);}
+            else {
+                //for dramatic effect, your color will change to red for a moment.
+                shapes.setColor(1f, 0.4f, 0.20f, 1f);
+                }
+            }
+
+        else {shapes.setColor(1f, 0.66f, 0.20f, 1f);}
         float playerHeight = crouching ? PlayerMech.HEIGHT * 0.6f : PlayerMech.HEIGHT;
         shapes.rect(player.getX(), player.getY(), PlayerMech.WIDTH, playerHeight);
 
 
         //shapes.end();
 
-        //specifications aboput the fucking bot //sorry its takes a lot of time so i m writing i t
+        //specifications about the fucking bot
+        // sorry it takes a lot of time, so I'm writing it
         shapes.setColor(0.90f, 0.22f, 0.18f, 1f);
         shapes.rect(bot.getX(), bot.getY(), EnemyBot.WIDTH, EnemyBot.HEIGHT);
         shapes.end();

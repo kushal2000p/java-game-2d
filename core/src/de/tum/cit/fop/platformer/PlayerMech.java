@@ -40,13 +40,17 @@ public class PlayerMech {
             verticalSpeed = 0f;//done nothing u can do
         }
 
+        //This is a placeholder and needs to be replaced with a proper game-over.
         if (lives <= 0) {
             x = 0;
         }
 
+        //Checks if you are currently invincible
         if(invincible) {
                 invincibilityFrames -= delta;
-                    if (invincibilityFrames<= 0f) {
+                //reduces by 1 every frame; 30 frames are one second. Reminder: Updates runs every frame.
+                    if (invincibilityFrames<= 0) {
+                        //Once your frames run out, you loose invincibility again.
                         invincible = false;
                     }
                 }
@@ -57,7 +61,7 @@ public class PlayerMech {
         if (!invincible) {
             lives -= 1;
             invincible = true;
-            invincibilityFrames = 32f;
+            invincibilityFrames = 1.5f;
         }
     }
 
@@ -67,9 +71,5 @@ public class PlayerMech {
 
     public float getY() {
         return y;
-    }
-
-    public void setX(float x) {
-        this.x = x;
     }
 }

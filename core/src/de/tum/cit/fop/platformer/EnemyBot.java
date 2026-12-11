@@ -11,7 +11,7 @@ public class EnemyBot {
     private final float y;
 
     private float x;
-    private int direction = 1;//justa n directiojn
+    private int direction = 1;//just a direction
 
     public EnemyBot(float leftLimit, float rightLimit, float floorY) {
         this.leftLimit = leftLimit;
@@ -21,37 +21,39 @@ public class EnemyBot {
     }
 
     /*
-    What this does: 1. Checks if you are not below the enemy, 2. Check if you are not above the enemy, 3. Check if you are not  behind the enemy
-    and 4. Check if you are not behind the enemy. This is only true if the enemy and the enemy touch each other.
+    Following is a method for collision, here is an explanation since we will need this again:
+    First if: player.getY() <= y <= player.getY() + PlayerMech.HEIGHT. This checks if the enemy is on the same vertical level.
+    Second if: player.getX() <= x <= player.getX() + PlayerMech.WIDTH. This checks if the enemy is on the same horizontal plane.
+    Basically it tracks the shape of the player and then checks if the enemy is inside of that shape (or not).
      */
-    public void collision(float delta ,PlayerMech player) {
+
+    public void collision(PlayerMech player) {
         if(player.getY() <= y && y <= player.getY() + PlayerMech.HEIGHT)
             if (player.getX() <= x && x <= player.getX() + PlayerMech.WIDTH) {
-                //Add a Timer of sorts, otherwise any damage is an instant kill;
-                //That is why it needs delta.
             player.takeDamage();
         }
     }
 
 
     public void update(float delta, PlayerMech player) {
-        x += direction * SPEED * delta;//positin
+        x += direction * SPEED * delta;//position
 
         // Stop at the patrol boundary and turn around.
         if (x >= rightLimit) {
             x = rightLimit;
-            direction = -1;//turn back if we reach the boundy opposite of  1 is -1
+            direction = -1;//turn back if we reach the boundary opposite of  1 is -1
         } else if (x <= leftLimit) {
             x = leftLimit;
             direction = 1;
         }
-        collision(delta, player);
+
+        collision(player);
 
     }
 
 
 
-    //cordianate
+    //getters for cords
 
     public float getX() {
         return x;
