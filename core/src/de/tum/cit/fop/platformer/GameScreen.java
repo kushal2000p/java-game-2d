@@ -59,6 +59,8 @@ import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import de.tum.cit.fop.platformer.entities.EnemyBot;
+import de.tum.cit.fop.platformer.entities.PlayerMech;
 
 public class GameScreen extends ScreenAdapter {
     private static final float ROOM_WIDTH = 800f;

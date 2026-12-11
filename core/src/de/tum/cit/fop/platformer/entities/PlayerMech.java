@@ -1,4 +1,4 @@
-package de.tum.cit.fop.platformer;
+package de.tum.cit.fop.platformer.entities;
 
 import com.badlogic.gdx.math.MathUtils;//libgdx
 
@@ -8,8 +8,8 @@ public class PlayerMech {
     private static final float GRAVITY = 1400f;
 //reference from Mario we can change it later
 
-    static final float WIDTH = 32f;// till main char I supposed polygon width and height
-    static final float HEIGHT = 48f;
+    public static final float WIDTH = 32f;// till main char I supposed polygon width and height
+    public static final float HEIGHT = 48f;
 
     private float x;//player position private because no class can access it
     private float y;

@@ -1,9 +1,9 @@
-package de.tum.cit.fop.platformer;
+package de.tum.cit.fop.platformer.entities;
 
 public class EnemyBot {
 
-    static final float WIDTH = 36f;
-    static final float HEIGHT = 28f;
+    public static final float WIDTH = 36f;
+    public static final float HEIGHT = 28f;
     private static final float SPEED = 100f;
 
     private final float leftLimit;
