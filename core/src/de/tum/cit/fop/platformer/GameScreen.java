@@ -59,7 +59,7 @@ import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
-import de.tum.cit.fop.platformer.entities.EnemyBot;
+import de.tum.cit.fop.platformer.entities.EnemyPatrol;
 import de.tum.cit.fop.platformer.entities.PlayerMech;
 
 public class GameScreen extends ScreenAdapter {
@@ -72,7 +72,7 @@ public class GameScreen extends ScreenAdapter {
 
     );
     private final PlayerMech player = new PlayerMech(96f, FLOOR_Y);
-    private final EnemyBot bot = new EnemyBot(400f, 650f, FLOOR_Y);// bot size
+    private final EnemyPatrol bot = new EnemyPatrol(400f, 650f, FLOOR_Y);// bot size
 
     private float timer = 1f;
 
@@ -146,7 +146,7 @@ public class GameScreen extends ScreenAdapter {
         //specifications about the fucking bot
         // sorry it takes a lot of time, so I'm writing it
         shapes.setColor(0.90f, 0.22f, 0.18f, 1f);
-        shapes.rect(bot.getX(), bot.getY(), EnemyBot.WIDTH, EnemyBot.HEIGHT);
+        shapes.rect(bot.getX(), bot.getY(), EnemyPatrol.WIDTH, EnemyPatrol.HEIGHT);
         shapes.end();
     }
 
