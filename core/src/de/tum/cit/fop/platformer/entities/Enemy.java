@@ -1,13 +1,15 @@
 package de.tum.cit.fop.platformer.entities;
 
-public abstract class Enemy {
+import de.tum.cit.fop.platformer.properties.Collision;
+
+public abstract class Enemy implements Collision {
 
     protected final float leftLimit;
     protected final float rightLimit;
 
     protected float y;
     protected float x;
-    protected int direction = 1;//just a direction
+    protected int direction;//just a direction
 
     public Enemy(float leftLimit, float rightLimit) {
         this.leftLimit = leftLimit;
@@ -27,6 +29,7 @@ public abstract class Enemy {
                 player.takeDamage();
             }
     }
+
     public abstract void update(float delta, PlayerMech player);
 
     public float getY() {
