@@ -19,6 +19,7 @@ public class PlayerMech {
     public boolean invincible = false;
     public float invincibilityFrames;
 
+
     public PlayerMech(float x, float floorY) {
         this.x = x;
         this.y = floorY;
@@ -40,6 +41,7 @@ public class PlayerMech {
             verticalSpeed = 0f;//done nothing u can do
         }
 
+
         //This is a placeholder and needs to be replaced with a proper game-over.
         if (lives <= 0) {
             x = 0;
@@ -53,8 +55,9 @@ public class PlayerMech {
                         //Once your frames run out, you loose invincibility again.
                         invincible = false;
                     }
-                }
         }
+        }
+
 
 
     public void takeDamage() {
@@ -71,5 +74,13 @@ public class PlayerMech {
 
     public float getY() {
         return y;
+    }
+
+    public void setX(float x) {
+        this.x = x;
+    }
+
+    public void setY(float y) {
+        this.y = y;
     }
 }

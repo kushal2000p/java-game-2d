@@ -61,11 +61,12 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import de.tum.cit.fop.platformer.entities.EnemyPatrol;
 import de.tum.cit.fop.platformer.entities.PlayerMech;
+import de.tum.cit.fop.platformer.obstacles.*;
 
 public class GameScreen extends ScreenAdapter {
-    private static final float ROOM_WIDTH = 800f;
-    private static final float ROOM_HEIGHT = 450f;
-    private static final float FLOOR_Y = 64f;
+    public static final float ROOM_WIDTH = 800f;
+    public static final float ROOM_HEIGHT = 450f;
+    public static final float FLOOR_Y = 64f;
 
     private final FitViewport viewport = new FitViewport(ROOM_WIDTH, ROOM_HEIGHT);
     private final ShapeRenderer shapes = new ShapeRenderer(
@@ -73,6 +74,7 @@ public class GameScreen extends ScreenAdapter {
     );
     private final PlayerMech player = new PlayerMech(96f, FLOOR_Y);
     private final EnemyPatrol bot = new EnemyPatrol(400f, 650f, FLOOR_Y);// bot size
+    private final Spikes spike = new Spikes(400f, 70f);
 
     private float timer = 1f;
 
@@ -98,6 +100,7 @@ public class GameScreen extends ScreenAdapter {
 
         player.update(Math.min(delta, 1f / 30f), direction, jump, ROOM_WIDTH, FLOOR_Y);
         bot.update(Math.min(delta, 1f / 30f), player);
+        spike.update(Math.min(delta, 1f/30f), player);
         //How much time to move for this frame
         // delta atands for time
         // 1/30 of a second is one frame.
@@ -147,7 +150,11 @@ public class GameScreen extends ScreenAdapter {
         // sorry it takes a lot of time, so I'm writing it
         shapes.setColor(0.90f, 0.22f, 0.18f, 1f);
         shapes.rect(bot.getX(), bot.getY(), EnemyPatrol.WIDTH, EnemyPatrol.HEIGHT);
+
+        shapes.setColor(0.1f,0.3f,0.9f,1);
+        shapes.rect(spike.getX(), spike.getY(), Spikes.WIDTH, Spikes.HEIGHT);
         shapes.end();
+
     }
 
     @Override
