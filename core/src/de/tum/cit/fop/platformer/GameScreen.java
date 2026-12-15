@@ -1,160 +1,186 @@
-/*package de.tum.cit.fop.platformer;
-
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
-import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.utils.ScreenUtils;
-import com.badlogic.gdx.utils.viewport.FitViewport;
-import com.badlogic.gdx.utils.viewport.Viewport;
-
-/**
- * The GameScreen class is responsible for rendering the 2D platformer gameplay screen.
- */
-/*public class GameScreen implements Screen {
-
-    public GameScreen(PlatformerGame game) {}
-
-    @Override
-    public void render(float delta) {
-
-    }
-
-    @Override
-    public void resize(int width, int height) {
-    }
-
-    @Override
-    public void show() {
-    }
-
-    @Override
-    public void hide() {
-    }
-
-    @Override
-    public void pause() {
-    }
-
-    @Override
-    public void resume() {
-    }
-
-    @Override
-    public void dispose() {
-    }
-}*/
-
-
-
-///only testting dont touch
 package de.tum.cit.fop.platformer;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.audio.Sound;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.utils.Json;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import de.tum.cit.fop.platformer.entities.EnemyPatrol;
 import de.tum.cit.fop.platformer.entities.PlayerMech;
-import de.tum.cit.fop.platformer.obstacles.*;
+import de.tum.cit.fop.platformer.properties.SolidRoom;
 
 public class GameScreen extends ScreenAdapter {
-    public static final float ROOM_WIDTH = 800f;
-    public static final float ROOM_HEIGHT = 450f;
-    public static final float FLOOR_Y = 64f;
+    private static final float ROOM_HEIGHT = 450f;
+    private static final float STEP = 1f / 120f;
 
-    private final FitViewport viewport = new FitViewport(ROOM_WIDTH, ROOM_HEIGHT);
-    private final ShapeRenderer shapes = new ShapeRenderer(
+    private final FitViewport viewport = new FitViewport(SolidRoom.WIDTH, ROOM_HEIGHT);
+    private final ShapeRenderer shapes = new ShapeRenderer();
+    private final SpriteBatch batch;
+    private final BitmapFont hudFont;
+    private final Sound hurt;
+    private final Json json = new Json();
 
-    );
-    private final PlayerMech player = new PlayerMech(96f, FLOOR_Y);
-    private final EnemyPatrol bot = new EnemyPatrol(400f, 650f, FLOOR_Y);// bot size
-    private final Spikes spike = new Spikes(400f, 70f);
-
-    private float timer = 1f;
+    private State state = new State();
+    private String checkpoint;
+    private float checkpointInterval;
+    private float accumulator;
+    private float damageFlash;
+    private boolean jumpQueued;
+    private boolean watchUsed;
+    private boolean checkpointLocked;
+    private int totalDeaths;
 
     public GameScreen(PlatformerGame game) {
+        batch = game.getSpriteBatch();
+        hudFont = game.getSkin().get("font", BitmapFont.class);
+        hurt = Gdx.audio.newSound(PlatformerGame.resolveAsset("sounds/hurt.ogg"));
+
+        json.setUsePrototypes(false);
+        checkpoint = json.toJson(state);
     }
 
     @Override
     public void render(float delta) {
-        // Read the controls and update the mechanic's position.
-        boolean left = Gdx.input.isKeyPressed(Input.Keys.A)//input for a
-                || Gdx.input.isKeyPressed(Input.Keys.LEFT);
-        boolean right = Gdx.input.isKeyPressed(Input.Keys.D)//input for d
-                || Gdx.input.isKeyPressed(Input.Keys.RIGHT);
-        int direction = (right ? 1 : 0) - (left ? 1 : 0);
-
-        //boolean jump = Gdx.input.isKeyJustPressed(Input.Keys.SPACE);// space key at all
-        // I have to understand this I didn't did that
-        boolean crouchHeld = Gdx.input.isKeyPressed(Input.Keys.S)
-                || Gdx.input.isKeyPressed(Input.Keys.DOWN);
-        boolean crouching = crouchHeld && player.getY() == FLOOR_Y;
-        boolean jump = !crouching && Gdx.input.isKeyJustPressed(Input.Keys.SPACE);
-
-
-        player.update(Math.min(delta, 1f / 30f), direction, jump, ROOM_WIDTH, FLOOR_Y);
-        bot.update(Math.min(delta, 1f / 30f), player);
-        spike.update(Math.min(delta, 1f/30f), player);
-        //How much time to move for this frame
-        // delta atands for time
-        // 1/30 of a second is one frame.
-
-        //A hidden timer, used for Animations and in the future could be used for things such as moving platforms
-        //The timer will always track exactly one second, because render is based on delta time.
-        timer -= delta;
-        if(timer <= 0) {
-            timer = 1f;
+        // Check the watch before deciding whether the room is frozen.
+        if (!watchUsed && Gdx.input.isKeyJustPressed(Input.Keys.T)) {
+            state = json.fromJson(State.class, checkpoint);
+            watchUsed = true;
+            resetFrameState();
+        } else if (gameOver() && Gdx.input.isKeyJustPressed(Input.Keys.R)) {
+            state = new State();
+            checkpoint = json.toJson(state);
+            checkpointLocked = false;
+            resetFrameState();
         }
 
-        // Clear the previous frame, then draw the floor and player.
-        ScreenUtils.clear(0.10f, 0.13f, 0.18f, 1f);
-        viewport.apply();
-        shapes.setProjectionMatrix(viewport.getCamera().combined);
-        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        damageFlash = Math.max(0f, damageFlash - delta);
 
-        shapes.setColor(0.24f, 0.29f, 0.35f, 1f);
+        if (!gameOver()) {
+            updateRoom(delta);
+        }
+        drawRoom();
+    }
 
-       shapes.rect(0f, 0f, ROOM_WIDTH, FLOOR_Y);
+    private void resetFrameState() {
+        accumulator = 0f;
+        checkpointInterval = 0f;
+        damageFlash = 0f;
+        jumpQueued = false;
+    }
 
-        // The bright top edge marks the surface the mechanic lands on.
-        shapes.setColor(0.60f, 0.70f, 0.75f, 1f);
-        shapes.rect(0f, FLOOR_Y - 4f, ROOM_WIDTH, 4f);
+    private void updateRoom(float delta) {
+        jumpQueued |= Gdx.input.isKeyJustPressed(Input.Keys.W)
+                || Gdx.input.isKeyJustPressed(Input.Keys.SPACE)
+                || Gdx.input.isKeyJustPressed(Input.Keys.UP);
 
+        boolean left = held(Input.Keys.A, Input.Keys.LEFT);
+        boolean right = held(Input.Keys.D, Input.Keys.RIGHT);
+        int direction = (right ? 1 : 0) - (left ? 1 : 0);
+        boolean sprint = held(Input.Keys.SHIFT_LEFT, Input.Keys.SHIFT_RIGHT);
+        boolean crouch = held(Input.Keys.S, Input.Keys.DOWN);
 
-        //Indicator for invincibility.
-        if (player.invincible) {
-            //There is a timer constantly going on, it is going for 30 Frames so 1 second.
-            //Since you are invincible for 1 and a half seconds, this will cause you to blink 3 times
-            if (timer > 0.5f){
-                shapes.setColor(1f, 1f, 0.20f, 1f);}
-            else {
-                //for dramatic effect, your color will change to red for a moment.
-                shapes.setColor(1f, 0.4f, 0.20f, 1f);
+        accumulator += Math.min(delta, 0.1f);
+
+        while (accumulator >= STEP && !gameOver()) {
+            boolean enemyContact = state.enemy.update(STEP, state.player.bounds());
+            Rectangle enemy = state.enemy.bounds();
+            boolean playerContact = state.player.update(
+                    STEP, direction, jumpQueued, sprint, crouch, enemy);
+
+            boolean damaged = state.player.fell()
+                    ? state.player.takeFallDamage()
+                    : (enemyContact || playerContact) && state.player.takeDamage();
+
+            if (damaged) {
+                damageFlash = 0.35f;
+                checkpointLocked = true;
+                hurt.play(0.7f);
+
+                if (gameOver()) {
+                    totalDeaths++;
                 }
             }
 
-        else {shapes.setColor(1f, 0.66f, 0.20f, 1f);}
-        float playerHeight = crouching ? PlayerMech.HEIGHT * 0.6f : PlayerMech.HEIGHT;
-        shapes.rect(player.getX(), player.getY(), PlayerMech.WIDTH, playerHeight);
+            jumpQueued = false;
+            accumulator -= STEP;
+            checkpointInterval += STEP;
 
+            // Preserve a safe checkpoint from before the first hit or fall.
+            if (!watchUsed && !checkpointLocked && checkpointInterval >= 0.5f
+                    && state.player.grounded() && awayFromEnemy(state.player, enemy)) {
+                checkpoint = json.toJson(state);
+                checkpointInterval = 0f;
+            }
+        }
+    }
 
-        //shapes.end();
+    private boolean awayFromEnemy(PlayerMech player, Rectangle enemy) {
+        Rectangle body = player.bounds();
+        return body.x + body.width + 90f < enemy.x
+                || body.x > enemy.x + enemy.width + 90f;
+    }
 
-        //specifications about the fucking bot
-        // sorry it takes a lot of time, so I'm writing it
+    private boolean gameOver() {
+        return state.player.health() == 0;
+    }
+
+    private boolean held(int firstKey, int secondKey) {
+        return Gdx.input.isKeyPressed(firstKey) || Gdx.input.isKeyPressed(secondKey);
+    }
+
+    private void drawRoom() {
+        ScreenUtils.clear(0.10f, 0.13f, 0.18f, 1f);
+        viewport.apply();
+
+        shapes.setProjectionMatrix(viewport.getCamera().combined);
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+
+        shapes.setColor(0.32f, 0.39f, 0.48f, 1f);
+        for (Rectangle solid : SolidRoom.solids()) {
+            draw(solid);
+        }
+
+        shapes.setColor(1f, 0.66f, 0.20f, 1f);
+        drawPlayer(state.player, damageFlash);
+
         shapes.setColor(0.90f, 0.22f, 0.18f, 1f);
-        shapes.rect(bot.getX(), bot.getY(), EnemyPatrol.WIDTH, EnemyPatrol.HEIGHT);
-
-        shapes.setColor(0.1f,0.3f,0.9f,1);
-        shapes.rect(spike.getX(), spike.getY(), Spikes.WIDTH, Spikes.HEIGHT);
+        if (state.enemy.attacking()) {
+            shapes.setColor(1f, 0.42f, 0.12f, 1f);
+        }
+        draw(state.enemy.bounds());
         shapes.end();
 
+        batch.setProjectionMatrix(viewport.getCamera().combined);
+        batch.begin();
+
+        hudFont.draw(batch, "Health: " + (state.player.health() * 50) + "%"
+                + "   Total deaths: " + totalDeaths, 20f, 425f);
+        hudFont.draw(batch, watchUsed ? "Time Watch spent" : "T: Time Watch",
+                20f, 394f);
+
+        if (gameOver()) {
+            hudFont.draw(batch, watchUsed ? "Game Over  |  R: Retry"
+                    : "Game Over  |  T: Rewind  |  R: Retry", 225f, 250f);
+        }
+
+        batch.end();
+    }
+
+    private void drawPlayer(PlayerMech player, float flash) {
+        if (flash > 0f && ((int) (flash * 20f)) % 2 == 0) {
+            shapes.setColor(1f, 1f, 1f, 1f);
+        }
+        draw(player.bounds());
+    }
+
+    private void draw(Rectangle rectangle) {
+        shapes.rect(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
     }
 
     @Override
@@ -164,6 +190,13 @@ public class GameScreen extends ScreenAdapter {
 
     @Override
     public void dispose() {
+        hurt.dispose();
         shapes.dispose();
+    }
+
+    /** Room data restored by the Time Watch. */
+    private static final class State {
+        PlayerMech player = new PlayerMech(96f, SolidRoom.FLOOR);
+        EnemyPatrol enemy = new EnemyPatrol(380f, 680f, SolidRoom.FLOOR);
     }
 }
