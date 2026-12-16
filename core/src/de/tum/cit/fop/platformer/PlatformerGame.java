@@ -17,9 +17,10 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import games.spooky.gdx.nativefilechooser.NativeFileChooser;
 
 public class PlatformerGame extends Game {
-
+    // libgdx calls create spritebatch skin and control
     private SpriteBatch spriteBatch;
     private Skin skin;
+    private Controls controls;
     private final NativeFileChooser fileChooser;
 
     public PlatformerGame(NativeFileChooser fileChooser) {
@@ -29,9 +30,14 @@ public class PlatformerGame extends Game {
 
     @Override
     public void create() {
-        spriteBatch = new SpriteBatch();
-        skin = createDefaultSkin();
-        setScreen(new MenuScreen(this));
+        spriteBatch = new SpriteBatch();//create texture and text
+        skin = createDefaultSkin();//font and style used by button and labels
+        controls = new Controls();//key binding
+        setScreen(new MenuScreen(this));//opens th emain menu
+    }
+
+    Controls controls() {
+        return controls;
     }
 
     private Skin createDefaultSkin() {
@@ -175,7 +181,7 @@ public class PlatformerGame extends Game {
     }
 
     public static FileHandle resolveAsset(String path) {
-        FileHandle handle = Gdx.files.internal(path);
+        FileHandle handle = Gdx.files.internal(path);// find the file and sounds and hurt
         if (handle.exists()) {
             return handle;
         }

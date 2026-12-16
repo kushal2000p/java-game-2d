@@ -1,104 +1,173 @@
 package de.tum.cit.fop.platformer;
 
-import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
-import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
-import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.ScreenUtils;
-import com.badlogic.gdx.utils.viewport.ScreenViewport;
-import com.badlogic.gdx.utils.viewport.Viewport;
+import com.badlogic.gdx.utils.viewport.FitViewport;
+import de.tum.cit.fop.platformer.properties.Roomsave.Roomsave;
 
-public class MenuScreen implements Screen {
+/** Main menu drawn over the transit-station artwork. */
+public class MenuScreen extends ScreenAdapter {
+    private final PlatformerGame game;
+    private final MenuUi ui;
+    private final Texture backdrop;
+    private final FitViewport viewport = new FitViewport(800f, 450f);
 
-    private final Stage stage;
+    private GameScreen suspended;
 
     public MenuScreen(PlatformerGame game) {
-        OrthographicCamera camera = new OrthographicCamera();
-        Viewport viewport = new ScreenViewport(camera);
-        stage = new Stage(viewport, game.getSpriteBatch());
+        this(game, null);
+    }
 
-        Table table = new Table();
-        table.setFillParent(true);
-        stage.addActor(table);
+    MenuScreen(PlatformerGame game, GameScreen suspended) {
+        this.game = game;
+        this.suspended = suspended;
+        backdrop = new Texture(
+                PlatformerGame.resolveAsset("platformer/reactor/main-menu.png"));
+        ui = new MenuUi(game);
+        main();
+    }
 
-        Label titleLabel = new Label("Mecha Men", game.getSkin(), "title");
-        table.add(titleLabel).padBottom(50).row();
+    private void main() {
+        main("");
+    }
 
-        TextButton startButton = new TextButton("Start Game", game.getSkin());
-        table.add(startButton).width(300).height(60).padBottom(20).row();
+    private void main(String message) {
+        ui.pictureMenu();
 
+        ui.hotspot("Continue", 222, 449, 142, 35,
+                suspended != null, () -> start(true));
+        ui.hotspot("New Game", 371, 449, 135, 35,
+                true, () -> start(false));
+        ui.hotspot("Load Save", 514, 449, 145, 35,
+                Roomsave.exists(), this::loadGame);
 
+        ui.hotspot("Restart Level", 199, 492, 149, 37,
+                suspended != null, this::restartLevel);
+        ui.hotspot("Settings", 355, 492, 111, 37,
+                true, this::settings);
+        ui.hotspot("Controls", 474, 492, 115, 37,
+                true, () -> ui.settings(this::main));
+        ui.hotspot("Exit", 597, 492, 85, 37,
+                true, () -> Gdx.app.exit());
 
-        startButton.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                // Intentionally does nothingdoing something
-               game.setScreen(new GameScreen(game));  // Open the gameplay screen when the player clicks Start Game
-                MenuScreen.this.dispose();// Release the menu's Stage after switchin screen
+        ui.hotspot("Journey Map", 188, 296, 193, 113,
+                true, this::levels);
+        ui.hotspot("Story", 416, 320, 104, 111,
+                true, this::story);
+        ui.hotspot("Collection", 553, 317, 138, 114,
+                true, this::collection);
+        ui.hotspot("Enter Transit Station", 871, 215, 187, 356,
+                true, () -> start(suspended != null));
 
+        if (!message.isEmpty()) {
+            ui.pictureMessage(message);
+        }
+    }
+
+    private void settings() {
+        ui.panel("Settings", "Adjust your keyboard controls.", this::main);
+        ui.button("Controls", () -> ui.settings(this::settings));
+        ui.button("Back", this::main);
+    }
+
+    private void story() {
+        ui.panel("Story", "The missing years", this::main);
+        ui.message("An experiment severed 1816 through 1818 from history.");
+        ui.message("Repair the temporal anchors and reopen the path to 1819.");
+        ui.button("Back", this::main);
+    }
+
+    private void collection() {
+        ui.panel("Collection", "No recovered anchor fragments.", this::main);
+        ui.button("Back", this::main);
+    }
+
+    private void levels() {
+        ui.panel("Level Select", "Choose a destination", this::main);
+        ui.button("Transit Station", () -> start(false));
+        ui.button("Back", this::main);
+    }
+
+    private void restartLevel() {
+        if (suspended != null) {
+            suspended.restartRoom();
+            start(true);
+        }
+    }
+
+    private void start(boolean resume) {
+        Gdx.app.postRunnable(() -> {
+            if (game.getScreen() != this) {
+                return;
             }
-        });
-       // game.setScreen(new GameScreen(game));// creyte screne fopr my beutifull mechanic
-       // MenuScreen.this.dispose();//passed to game screen consc   dispose() releases the menu’s Stage
 
-
-
-        TextButton exitButton = new TextButton("Exit", game.getSkin());
-        table.add(exitButton).width(300).height(60).row();
-        exitButton.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                Gdx.app.exit();
+            GameScreen next = resume ? suspended : new GameScreen(game);
+            if (resume) {
+                suspended = null;
             }
+
+            game.setScreen(next);
+            dispose();
         });
     }
 
-    @Override
-    public void render(float delta) {
-        ScreenUtils.clear(0.12f, 0.12f, 0.18f, 1f);
+    private void loadGame() {
+        Gdx.app.postRunnable(() -> {
+            if (game.getScreen() != this) {
+                return;
+            }
 
-        stage.act(Math.min(Gdx.graphics.getDeltaTime(), 1f / 30f));
-        stage.draw();
+            GameScreen loaded = new GameScreen(game);
+            if (!loaded.loadSavedRoom()) {
+                loaded.dispose();
+                main("Could not read the saved game.");
+                return;
+            }
 
-//  Trying to figure out pause menu:
-//        if (Gdx.input.isKeyPressed(Input.Keys.Q)) {
-//            MenuScreen Pause = new MenuScreen(game)
-//        }
-    }
-
-    @Override
-    public void resize(int width, int height) {
-        stage.getViewport().update(width, height, true);
+            game.setScreen(loaded);
+            dispose();
+        });
     }
 
     @Override
     public void show() {
-        Gdx.input.setInputProcessor(stage);
-        stage.getViewport().update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
+        ui.enableInput();
     }
 
     @Override
     public void hide() {
-        Gdx.input.setInputProcessor(null);
+        ui.disableInput();
     }
 
     @Override
-    public void pause() {
+    public void render(float delta) {
+        ScreenUtils.clear(0.02f, 0.06f, 0.09f, 1f);
+        viewport.apply();
+
+        SpriteBatch batch = game.getSpriteBatch();
+        batch.setProjectionMatrix(viewport.getCamera().combined);
+        batch.begin();
+        batch.draw(backdrop, 0f, 0f, 800f, 450f);
+        batch.end();
+
+        ui.draw(delta);
     }
 
     @Override
-    public void resume() {
+    public void resize(int width, int height) {
+        viewport.update(width, height, true);
+        ui.resize(width, height);
     }
 
     @Override
     public void dispose() {
-        stage.dispose();
+        if (suspended != null) {
+            suspended.dispose();
+        }
+        backdrop.dispose();
+        ui.dispose();
     }
 }

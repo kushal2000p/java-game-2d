@@ -9,7 +9,7 @@ import games.spooky.gdx.nativefilechooser.desktop.DesktopFileChooser;
 public class DesktopLauncher {
 
     private DesktopLauncher() {
-    }
+    }// open the dextop to platform to menu to game screen
 
     @SuppressWarnings("ResultOfObjectAllocationIgnored")
     public static void main(String[] args) {
