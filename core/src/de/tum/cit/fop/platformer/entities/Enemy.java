@@ -39,7 +39,7 @@ public abstract class Enemy implements Collision {
 
     public void setX(float x) {
         this.x = x;
-    }
+    }//check
 
     public void setY(float y) {
         this.y = y;
