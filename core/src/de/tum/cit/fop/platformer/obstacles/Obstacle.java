@@ -7,6 +7,8 @@ public abstract class Obstacle implements Collision{
     protected float x;
     protected float y;
 
+    public Obstacle() {};
+
     public Obstacle(float x, float y) {
         this.x = x;
         this.y = y;
@@ -22,7 +24,9 @@ public abstract class Obstacle implements Collision{
     //The function of the obstacle / trap, this could just be take damage, but maybe other things like pushing the player.
     public abstract void mechanism(PlayerMech player);
 
-    public abstract void update(float delta, PlayerMech player);
+    public void update(float delta, PlayerMech player){
+        collision(player);
+    }
 
 
     public float getX() {

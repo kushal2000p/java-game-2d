@@ -23,6 +23,9 @@ public class PlayerMech {
     public boolean invincible;
     public float invincibilityFrames;
 
+    private float slideVelocity;
+    private int slideDirection;
+
     // libGDX Json uses this constructor when the Time Watch restores the player.
     private PlayerMech() {
         this(0f, 0f);
@@ -43,9 +46,23 @@ public class PlayerMech {
         boolean onGround = grounded();
         crouching = crouch && onGround;
 
-        float speed = sprint ? SPRINT_SPEED : WALK_SPEED;
-        if (crouching) {
-            speed = WALK_SPEED * 0.55f;
+        float speed = calculateSpeed(sprint);
+
+
+        if(slideDirection == 2) {
+            //SlideDirection will only be 2 if you are launched / forced to slight.
+            slideDirection = direction;
+        }
+        if (slideDirection == -1|| slideDirection == 1) {
+            //Only if the slide Direction is -1 or 1, then it actually is a direction.
+            direction = slideDirection;
+        }
+
+        speed = calculateSpeed(sprint);
+        if (slideVelocity != 0) {
+            speed = speed * slideVelocity;
+            //adjustLaunchVelocity
+            adjustLaunchVelocity(delta);
         }
 
         Rectangle body = bounds();
@@ -55,8 +72,8 @@ public class PlayerMech {
         x += actualX;
         body.x = x;
 
-        if (jump && onGround && !crouching) {
-            verticalSpeed = JUMP_SPEED;
+        if (jump) {
+            jump(onGround);
         }
 
         verticalSpeed -= GRAVITY * delta;
@@ -104,6 +121,55 @@ public class PlayerMech {
         invincible = true;
         invincibilityFrames = 1.5f;
         return true;
+    }
+
+    public void jump(boolean canJump) {
+        // Just another way to let you jump, this might be useful in case we need to alter jumping in the future.
+        if (canJump && !crouching) {
+            verticalSpeed = JUMP_SPEED;
+        }
+    }
+
+    public float calculateSpeed(boolean sprint) {
+        //Same as above, simply to keep the update function clean
+        float temp = sprint ? SPRINT_SPEED : WALK_SPEED;
+        if (crouching) {
+            temp = WALK_SPEED * 0.55f;
+        }
+        return temp;
+    }
+
+
+    public void launchVertical(float launchSpeed) {
+        //This is for snow, upstreams and water; it launches you based on a multiplier in the air.
+        verticalSpeed = JUMP_SPEED * launchSpeed;
+    }
+
+    public void launchHorizontal(float launchSpeed) {
+        //This launches you horizontally, this is mainly for Ice mechanics.
+        slideVelocity = launchSpeed;
+        //Slide Direction will either be 1 or -1. So this is a way to detect that something has happend.
+        slideDirection = 2;
+    }
+
+    public void adjustLaunchVelocity(float delta) {
+        //This is to slowly return you back to your normal speed, when you happen to slide.
+        if (slideVelocity > 1) {
+            //When you slide to the right, your speed will slowly be adjusted by reducing it back to the left.
+            slideVelocity -= delta;
+            if (slideVelocity < 1) {
+                slideVelocity = 0;
+                slideDirection = -2;
+            }
+        }
+        else if (slideVelocity < 1) {
+            //When you slide to the left, your speed will slowly be increased to go more to the right.
+            slideVelocity += delta;
+            if (slideVelocity > -1) {
+                slideVelocity = 0;
+                slideDirection = -2;
+            }
+        }
     }
 
     public float getX() {
