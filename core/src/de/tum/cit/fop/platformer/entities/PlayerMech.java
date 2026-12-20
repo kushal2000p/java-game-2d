@@ -122,6 +122,19 @@ public class PlayerMech {
         invincibilityFrames = 1.5f;
         return true;
     }
+    public void healHealth() {
+        if (health == 0) {
+            return;
+        }
+        else if(health >= 2){
+            return;
+        }
+        else {
+            health++;
+        }
+    }
+
+
 
     public void jump(boolean canJump) {
         // Just another way to let you jump, this might be useful in case we need to alter jumping in the future.

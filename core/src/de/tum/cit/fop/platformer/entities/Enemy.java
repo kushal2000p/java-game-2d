@@ -9,6 +9,9 @@ public abstract class Enemy implements Collision {
     protected float x;
     protected float y;
 
+    protected boolean feared = false;
+    protected float fearDuration = 3f;
+
     public Enemy(float leftLimit, float rightLimit) {
         this.leftLimit = leftLimit;
         this.rightLimit = rightLimit;
@@ -22,8 +25,16 @@ public abstract class Enemy implements Collision {
 
     @Override
     public void collision(PlayerMech player) {
-        if (bounds().overlaps(player.bounds())) {
+
+        if (bounds().overlaps(player.bounds()) || !feared) {
             player.takeDamage();
+        }
+    }
+
+    public void removeFear(float delta) {
+        fearDuration -= delta;
+        if (fearDuration <= 0) {
+            feared = false;
         }
     }
 
@@ -43,5 +54,9 @@ public abstract class Enemy implements Collision {
 
     public void setY(float y) {
         this.y = y;
+    }
+
+    public void fearEnemy() {
+        feared = true;
     }
 }

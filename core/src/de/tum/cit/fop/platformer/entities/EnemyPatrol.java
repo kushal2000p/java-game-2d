@@ -32,7 +32,9 @@ public class EnemyPatrol extends Enemy {
         }
     }
 
-    /** Moves the bot and reports whether the player blocked its movement. */
+    /**
+     * Moves the bot and reports whether the player blocked its movement.
+     */
     public boolean update(float delta, Rectangle player) {
         Rectangle body = bounds();
         attacking = distance(body, player) <= DETECTION_RANGE;
@@ -42,7 +44,17 @@ public class EnemyPatrol extends Enemy {
                 : patrolDirection;
 
         float speed = attacking ? ATTACK_SPEED : PATROL_SPEED;
-        float desiredX = direction * speed * delta;
+        if (feared) {
+            speed = speed * 1.2f;
+        }
+
+        float desiredX;
+        //This will cause the enemy to move in the opposite direction that they wanted to go, this means they will run away from the player.
+        if (feared) {
+            desiredX = -direction * speed * delta;
+        } else {
+            desiredX = direction * speed * delta;
+        }
         float worldX = SolidRoom.clipX(body, desiredX, leftLimit, rightLimit);
 
         if (!attacking && worldX != desiredX) {
@@ -67,6 +79,9 @@ public class EnemyPatrol extends Enemy {
 
         if (desiredY != actualY) {
             verticalSpeed = 0f;
+        }
+        if (feared) {
+            removeFear(delta);
         }
 
         return actualX != worldX || actualY != worldY;
