@@ -4,6 +4,7 @@ import com.badlogic.gdx.math.Rectangle;
 
 /** Geometry shared by rendering and character collision. */
 public final class SolidRoom {
+    public static final float ROOM_HEIGHT = 450f;
     public static final float WIDTH = 800f;
     public static final float FLOOR = 64f;
 

@@ -17,10 +17,13 @@ import de.tum.cit.fop.platformer.properties.SolidRoom;
 import de.tum.cit.fop.platformer.properties.Roomsave.Roomsave;
 
 public class GameScreen extends ScreenAdapter {
-    private static final float ROOM_HEIGHT = 450f;
+    //ROOM_HEIGHT moved to SolidRoom since that's where WIDTH lives
+    //private static final float ROOM_HEIGHT = 450f;
     private static final float STEP = 1f / 120f;
 
-    private final FitViewport viewport = new FitViewport(SolidRoom.WIDTH, ROOM_HEIGHT);
+    //viewport adjusted to be smaller 20.12
+    //Still needs HUD adjustments (Hopefully on 21.12 or so)
+    private final FitViewport viewport = new FitViewport(SolidRoom.WIDTH/2,SolidRoom.ROOM_HEIGHT/2);
     private final SpriteBatch batch;
     private final BitmapFont hudFont;
     private final Sound hurt;
@@ -252,15 +255,23 @@ public class GameScreen extends ScreenAdapter {
     }
 
     private void drawRoom() {
+        //Start camera tinkering 20.12
+
         ScreenUtils.clear(0.10f, 0.13f, 0.18f, 1f);
+        float xMargin = viewport.getWorldWidth()/2;
+        float yMargin = viewport.getWorldHeight()/2;
+        viewport.getCamera().position.x = Math.max(xMargin, Math.min((SolidRoom.WIDTH - xMargin), state.player.bounds().x + state.player.bounds().width/ 2));
+        viewport.getCamera().position.y = Math.max(yMargin, Math.min((SolidRoom.ROOM_HEIGHT - yMargin), state.player.bounds().y + state.player.bounds().height/ 2));
         viewport.apply();
+
+        //End camera Tinkering
 
         batch.setProjectionMatrix(viewport.getCamera().combined);
         batch.begin();
 
         boolean flash = damageFlash > 0f && ((int) (damageFlash * 20f)) % 2 == 0;
         art.drawRoom(batch, state.player.bounds(), state.enemy.bounds(), flash,
-                state.enemy.attacking(), artTime, ROOM_HEIGHT);
+                state.enemy.attacking(), artTime, SolidRoom.ROOM_HEIGHT);
 
         hudFont.draw(batch, "Health: " + (state.player.health() * 50) + "%"
                 + "   Total deaths: " + totalDeaths, 20f, 425f);
