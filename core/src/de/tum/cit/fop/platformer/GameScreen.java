@@ -265,8 +265,6 @@ public class GameScreen extends ScreenAdapter {
         viewport.getCamera().position.y = Math.max(yMargin, Math.min((SolidRoom.ROOM_HEIGHT - yMargin), state.player.bounds().y + state.player.bounds().height/ 2));
         viewport.apply();
 
-        //End camera Tinkering
-
         batch.setProjectionMatrix(viewport.getCamera().combined);
         batch.begin();
 
@@ -288,8 +286,8 @@ public class GameScreen extends ScreenAdapter {
         ui.resize(width, height);
 
         float aspect = width / (float) height;
-        float visibleWorldWidth = Math.max(viewport.getWorldWidth(), viewport.getWorldHeight() * aspect);
-        float visibleWorldHeight = Math.max(viewport.getWorldHeight(), viewport.getWorldWidth() / aspect);
+        visibleWorldWidth = Math.max(viewport.getWorldWidth(), viewport.getWorldHeight() * aspect);
+        visibleWorldHeight = Math.max(viewport.getWorldHeight(), viewport.getWorldWidth() / aspect);
     }
 
     @Override
