@@ -24,6 +24,9 @@ public class GameScreen extends ScreenAdapter {
     //viewport adjusted to be smaller 20.12
     //Still needs HUD adjustments (Hopefully on 21.12 or so)
     private final FitViewport viewport = new FitViewport(SolidRoom.WIDTH/2,SolidRoom.ROOM_HEIGHT/2);
+    private float visibleWorldWidth = SolidRoom.WIDTH /2;
+    private float visibleWorldHeight = SolidRoom.ROOM_HEIGHT /2;
+
     private final SpriteBatch batch;
     private final BitmapFont hudFont;
     private final Sound hurt;
@@ -255,11 +258,9 @@ public class GameScreen extends ScreenAdapter {
     }
 
     private void drawRoom() {
-        //Start camera tinkering 20.12
-
         ScreenUtils.clear(0.10f, 0.13f, 0.18f, 1f);
-        float xMargin = viewport.getWorldWidth()/2;
-        float yMargin = viewport.getWorldHeight()/2;
+        float xMargin = visibleWorldWidth/2;
+        float yMargin = visibleWorldHeight/2;
         viewport.getCamera().position.x = Math.max(xMargin, Math.min((SolidRoom.WIDTH - xMargin), state.player.bounds().x + state.player.bounds().width/ 2));
         viewport.getCamera().position.y = Math.max(yMargin, Math.min((SolidRoom.ROOM_HEIGHT - yMargin), state.player.bounds().y + state.player.bounds().height/ 2));
         viewport.apply();
@@ -285,6 +286,10 @@ public class GameScreen extends ScreenAdapter {
     public void resize(int width, int height) {
         viewport.update(width, height, true);
         ui.resize(width, height);
+
+        float aspect = width / (float) height;
+        float visibleWorldWidth = Math.max(viewport.getWorldWidth(), viewport.getWorldHeight() * aspect);
+        float visibleWorldHeight = Math.max(viewport.getWorldHeight(), viewport.getWorldWidth() / aspect);
     }
 
     @Override
