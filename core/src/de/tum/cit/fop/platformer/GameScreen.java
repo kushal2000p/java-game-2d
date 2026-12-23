@@ -1,7 +1,10 @@
 package de.tum.cit.fop.platformer;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import de.tum.cit.fop.platformer.Controls.Action;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.ScreenAdapter;
@@ -34,7 +37,6 @@ public class GameScreen extends ScreenAdapter {
     private final BitmapFont hudFont;
     private final Sound hurt;
     private final Json json = new Json();
-
     private final ReactorArt art;
     private final PlatformerGame game;
     private final MenuUi ui;
@@ -58,7 +60,8 @@ public class GameScreen extends ScreenAdapter {
         controls = game.controls();
         ui = new MenuUi(game);
         batch = game.getSpriteBatch();
-        hudFont = game.getSkin().get("font", BitmapFont.class);
+        hudFont = createHudFont();
+
         hurt = Gdx.audio.newSound(PlatformerGame.resolveAsset("sounds/hurt.ogg"));
 
         art = new ReactorArt();
@@ -201,6 +204,19 @@ public class GameScreen extends ScreenAdapter {
         ui.disableInput();
     }
 
+    private BitmapFont createHudFont() {
+            FreeTypeFontGenerator fontMaker =
+                    new FreeTypeFontGenerator(PlatformerGame.resolveAsset("fonts/DejaVuSans-Bold.ttf"));
+            FreeTypeFontGenerator.FreeTypeFontParameter look = new FreeTypeFontGenerator.FreeTypeFontParameter();
+            look.size = 28;
+            look.color = Color.WHITE;
+            look.minFilter = Texture.TextureFilter.Linear;
+            look.magFilter = Texture.TextureFilter.Linear;
+            BitmapFont hud = fontMaker.generateFont(look);
+            fontMaker.dispose();
+        return hud;
+    }
+
     private void resetFrameState() {
         accumulator = 0f;
         checkpointInterval = 0f;
@@ -279,10 +295,10 @@ public class GameScreen extends ScreenAdapter {
         //HUD removed from World batch anc assigned its own batch.begin()/batch.end()
         batch.setProjectionMatrix(hudCamera.combined);
         batch.begin();
-        hudFont.draw(batch, "Health: " + (state.player.health() * 50) + "%"
-                + "   Total deaths: " + totalDeaths, 20f, 425f);
+        hudFont.draw(batch, "Health: " + (state.player.health() * 50) + "%", 20f, hudCamera.viewportHeight - 20f);
+        hudFont.draw(batch, "Total deaths: " + totalDeaths, 20f, hudCamera.viewportHeight - 60f);
         hudFont.draw(batch, watchUsed ? "Time Watch spent" : controls.keyName(Action.REWIND) + ": Time Watch",
-                20f, 394f);
+                20f, hudCamera.viewportHeight - 100f);
         batch.end();
     }
 
@@ -298,8 +314,7 @@ public class GameScreen extends ScreenAdapter {
 
         hudCamera.viewportWidth = width;
         hudCamera.viewportHeight =  height;
-        //width claiming it takes a Vector2 rather than a float
-        hudCamera.position.set(width / 2f, height / 2f);
+        hudCamera.position.set(width / 2f, height / 2f, 0);
         hudCamera.update();
     }
 
@@ -308,6 +323,7 @@ public class GameScreen extends ScreenAdapter {
         ui.dispose();
         art.dispose();
         hurt.dispose();
+        hudFont.dispose();
     }
 
     /** Room data restored by the Time Watch. */
