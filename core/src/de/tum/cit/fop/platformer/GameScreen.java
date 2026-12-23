@@ -1,6 +1,7 @@
 package de.tum.cit.fop.platformer;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.OrthographicCamera;
 import de.tum.cit.fop.platformer.Controls.Action;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.ScreenAdapter;
@@ -18,12 +19,14 @@ import de.tum.cit.fop.platformer.properties.Roomsave.Roomsave;
 
 public class GameScreen extends ScreenAdapter {
     //ROOM_HEIGHT moved to SolidRoom since that's where WIDTH lives
-    //private static final float ROOM_HEIGHT = 450f;
     private static final float STEP = 1f / 120f;
 
     //viewport adjusted to be smaller 20.12
-    //Still needs HUD adjustments (Hopefully on 21.12 or so)
     private final FitViewport viewport = new FitViewport(SolidRoom.WIDTH/2,SolidRoom.ROOM_HEIGHT/2);
+
+    //new "camera" for HUD-works different than viewport and can be seen in
+    //resize() and drawRoom()
+    private final OrthographicCamera hudCamera = new OrthographicCamera();
     private float visibleWorldWidth = SolidRoom.WIDTH /2;
     private float visibleWorldHeight = SolidRoom.ROOM_HEIGHT /2;
 
@@ -271,12 +274,15 @@ public class GameScreen extends ScreenAdapter {
         boolean flash = damageFlash > 0f && ((int) (damageFlash * 20f)) % 2 == 0;
         art.drawRoom(batch, state.player.bounds(), state.enemy.bounds(), flash,
                 state.enemy.attacking(), artTime, SolidRoom.ROOM_HEIGHT);
+        batch.end();
 
+        //HUD removed from World batch anc assigned its own batch.begin()/batch.end()
+        batch.setProjectionMatrix(hudCamera.combined);
+        batch.begin();
         hudFont.draw(batch, "Health: " + (state.player.health() * 50) + "%"
                 + "   Total deaths: " + totalDeaths, 20f, 425f);
         hudFont.draw(batch, watchUsed ? "Time Watch spent" : controls.keyName(Action.REWIND) + ": Time Watch",
                 20f, 394f);
-
         batch.end();
     }
 
@@ -285,9 +291,16 @@ public class GameScreen extends ScreenAdapter {
         viewport.update(width, height, true);
         ui.resize(width, height);
 
+
         float aspect = width / (float) height;
         visibleWorldWidth = Math.max(viewport.getWorldWidth(), viewport.getWorldHeight() * aspect);
         visibleWorldHeight = Math.max(viewport.getWorldHeight(), viewport.getWorldWidth() / aspect);
+
+        hudCamera.viewportWidth = width;
+        hudCamera.viewportHeight =  height;
+        //width claiming it takes a Vector2 rather than a float
+        hudCamera.position.set(width / 2f, height / 2f);
+        hudCamera.update();
     }
 
     @Override
